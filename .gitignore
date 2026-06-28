@@ -1,0 +1,44 @@
+# === Secrets / environment ===
+# Never commit real env files; .env.example is the tracked template.
+.env
+.env.*
+!.env.example
+*/.env
+*/.env.*
+!*/.env.example
+
+# === Python (ai/) ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# === Node (if used for asset builds) ===
+node_modules/
+
+# === IDE / editor ===
+.idea/
+.vscode/
+.zed/
+.nova/
+*.swp
+*.swo
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === Logs / runtime ===
+*.log
+
+# === Local scratch / throwaway ===
+body.json
+body2.json
+
+# === Claude local-only settings (keep shared settings + skills tracked) ===
+.claude/settings.local.json

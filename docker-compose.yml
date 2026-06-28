@@ -1,0 +1,106 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-lotwise}
+      POSTGRES_USER: ${DB_USERNAME:-lotwise}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - "5434:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-lotwise}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+
+  api:
+    build: ./api
+    working_dir: /var/www/html
+    volumes:
+      - ./api:/var/www/html
+    ports:
+      - "8080:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      AI_SERVICE_URL: http://ai:8001
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  # Queue worker — runs background jobs (on-demand top-up off the request path).
+  worker:
+    build: ./api
+    working_dir: /var/www/html
+    volumes:
+      - ./api:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      AI_SERVICE_URL: http://ai:8001
+    command: php artisan queue:work --tries=2 --sleep=3 --backoff=10
+
+  # Laravel scheduler — runs the feed sync (lots:sync) on a cron.
+  scheduler:
+    build: ./api
+    working_dir: /var/www/html
+    volumes:
+      - ./api:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      AI_SERVICE_URL: http://ai:8001
+    command: php artisan schedule:work
+
+  # Database admin UI (Postgres-compatible; phpMyAdmin only speaks MySQL).
+  adminer:
+    image: adminer:5
+    ports:
+      - "8082:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+      ADMINER_DEFAULT_DB: ${DB_DATABASE:-lotwise}
+
+  ai:
+    build: ./ai
+    volumes:
+      - ./ai:/app
+    ports:
+      - "8001:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      DATABASE_URL: postgresql://${DB_USERNAME:-lotwise}:${DB_PASSWORD:-secret}@db:5432/${DB_DATABASE:-lotwise}
+      LOTWISE_API_URL: http://api:8000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+
+volumes:
+  dbdata:

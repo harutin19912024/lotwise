@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '📋 lotwise — read Documentation/SESSION-HISTORY.md (top entry) and CLAUDE.md before starting. Latest session:'; awk '/^## Session/{c++} c==1{print} /^---/{if(c==1)exit}' Documentation/SESSION-HISTORY.md 2>/dev/null | head -40"
+          }
+        ]
+      }
+    ]
+  }
+}
