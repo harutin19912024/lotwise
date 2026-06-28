@@ -42,3 +42,4 @@ body2.json
 
 # === Claude local-only settings (keep shared settings + skills tracked) ===
 .claude/settings.local.json
+Documentation
