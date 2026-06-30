@@ -39,13 +39,24 @@ class StorefrontController extends Controller
             $query->whereIn('damage_severity', array_keys(array_filter($ranks, fn ($r) => $r <= $ceil)));
         }
 
+        // Whitelisted sort options (label => order applier), default = cheapest.
+        $sort = $request->string('sort')->toString();
+        match ($sort) {
+            'price_desc' => $query->orderByRaw(self::TOTAL_EXPR.' DESC'),
+            'sale_date' => $query->orderByRaw('sale_date ASC NULLS LAST'),
+            'sale_date_desc' => $query->orderByRaw('sale_date DESC NULLS LAST'),
+            'year_desc' => $query->orderByRaw('year DESC NULLS LAST'),
+            'miles_asc' => $query->orderByRaw('odometer ASC NULLS LAST'),
+            default => $query->orderByRaw(self::TOTAL_EXPR.' ASC'),
+        };
+
         $lots = $query
-            ->orderByRaw(self::TOTAL_EXPR.' ASC')
             ->paginate(24)
             ->withQueryString();
 
         return view('storefront.index', [
             'lots' => $lots,
+            'sort' => in_array($sort, ['price_desc', 'sale_date', 'sale_date_desc', 'year_desc', 'miles_asc'], true) ? $sort : 'price_asc',
             'filters' => $request->only(['make', 'body_type', 'state', 'max_total', 'max_damage']),
             'makes' => Lot::active()->distinct()->orderBy('make')->pluck('make'),
             'bodyTypes' => Lot::active()->distinct()->orderBy('body_type')->pluck('body_type'),

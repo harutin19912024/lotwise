@@ -212,11 +212,16 @@ def search(req: SearchRequest) -> SearchResponse:
     # asking). On the first turn with no make/model named, ask one round — unless
     # this is a direct pick (e.g. a "relax" suggestion chip), which just searches.
     if len(turns) == 1 and not req.direct and not (crit.make or crit.preferred_make or crit.model):
+        # Canned English chips for English queries; for other languages use the
+        # gatekeeper's own in-language questions (it already ran), so we never
+        # show English chips to a non-English buyer.
+        english = not crit.language or crit.language.lower().startswith("english")
         return SearchResponse(
             accepted=False, status="needs_info",
-            user_message="A couple quick questions to narrow it down:",
+            user_message=("A couple quick questions to narrow it down:" if english
+                          else (gate.user_message or "")),
             criteria=crit,
-            questions=_default_questions(crit),
+            questions=_default_questions(crit) if english else (gate.questions or _default_questions(crit)),
         )
 
     # Deterministic price math — AUTHORITATIVE over the LLM's feasibility guess.

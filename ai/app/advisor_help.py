@@ -4,6 +4,8 @@ Advisor help: when the buyer is unsure how to answer a clarifying question
 grounded in our REAL active inventory, not generic advice. Cheap (Haiku); never
 runs a search. Also returns concrete tap-to-search suggestions.
 """
+from __future__ import annotations
+
 import json
 
 from anthropic import Anthropic
@@ -38,7 +40,11 @@ Return ONLY a JSON object:
 Each suggestion is a SHORT, self-contained search the buyer could tap to run now,
 reflecting your advice — e.g. "Sedans in Florida up to $12,000",
 "SUVs in Arizona, 2018-2020", "Toyota or Honda under $12,000, minor damage".
-Keep them concrete and varied."""
+Keep them concrete and varied.
+
+Language: reply in the SAME language the user wrote their conversation in — both
+the "advice" and the "suggestions". Keep makes/models, numbers and currency as
+they are; the JSON keys stay English."""
 
 
 def _compact_lots(lots: list[dict]) -> str:

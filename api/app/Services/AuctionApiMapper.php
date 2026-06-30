@@ -112,7 +112,9 @@ class AuctionApiMapper
     {
         return match ($domain) {
             'copart_com' => "https://www.copart.com/lot/{$lot}",
-            'iaai_com' => "https://www.iaai.com/VehicleDetail/{$lot}",
+            // IAAI's vehicle-detail route needs the stock number WITH a region
+            // suffix (e.g. "45760795~US"); without "~US" the page renders blank.
+            'iaai_com' => "https://www.iaai.com/vehicledetail/{$lot}~US",
             default => null,
         };
     }

@@ -4,7 +4,8 @@
 @section('content')
     {{-- Conversational AI advisor: the product's headline feature --}}
     <section x-data="advisor()" class="space-y-5">
-        <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-8 text-white">
+        <div class="rounded-2xl p-8 text-white"
+             style="background-image: linear-gradient(to bottom right, #2563eb, #1e40af);">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <h1 class="text-2xl font-bold">Describe the car you want.</h1>
@@ -61,7 +62,7 @@
                 <div class="flex flex-col sm:flex-row gap-3 pt-1">
                     <input x-model="input" x-on:keydown.enter.prevent="submitBatch()"
                            placeholder="Add anything else (optional)…"
-                           class="flex-1 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-400 focus:outline-none">
+                           class="flex-1 rounded-xl bg-white px-4 py-3 text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-white/70">
                     <button type="button" x-on:click="submitBatch()" :disabled="!hasPicks()"
                             class="rounded-xl bg-white text-indigo-700 font-semibold px-6 py-3 hover:bg-indigo-50 disabled:opacity-50">
                         Continue &rarr;
@@ -74,13 +75,13 @@
                 <form x-on:submit.prevent="submitFree()" class="flex flex-col sm:flex-row gap-3">
                     <input x-model="input"
                            placeholder="$8,000 total, reliable family crossover, low damage, near Texas"
-                           class="flex-1 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-400 focus:outline-none">
+                           class="flex-1 rounded-xl bg-white px-4 py-3 text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-white/70">
                     <button type="submit" :disabled="!input.trim()"
-                            class="rounded-xl bg-white text-indigo-700 font-semibold px-6 py-3 hover:bg-indigo-50 disabled:opacity-60">
+                            class="rounded-xl bg-white text-blue-700 font-semibold px-6 py-3 hover:bg-blue-50 disabled:opacity-60">
                         <span x-text="transcript.length ? 'Send' : 'Search with AI'"></span>
                     </button>
                     <button type="button" x-on:click="ask(input)" :disabled="!input.trim()" title="Ask the advisor"
-                            class="rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/30 text-white font-semibold px-5 py-3 disabled:opacity-50">
+                            class="rounded-xl bg-blue-500/40 hover:bg-blue-500/60 border border-white/30 text-white font-semibold px-5 py-3 disabled:opacity-50">
                         Ask 🤔
                     </button>
                 </form>
@@ -347,8 +348,26 @@
 
         {{-- Results grid --}}
         <section class="lg:col-span-3">
-            <div class="flex items-center justify-between mb-4">
-                <p class="text-sm text-slate-500">{{ $lots->total() }} auction lots</p>
+            <div class="flex items-center justify-between gap-4 mb-4">
+                <p class="text-sm text-slate-500">{{ number_format($lots->total()) }} auction lots</p>
+                {{-- Sort: GET form, preserves active filters, auto-submits on change --}}
+                <form method="GET" class="flex items-center gap-2 text-sm">
+                    @foreach($filters as $k => $v)
+                        @if($v !== null && $v !== '')
+                            <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                        @endif
+                    @endforeach
+                    <label for="sort" class="text-slate-500 whitespace-nowrap">Sort by</label>
+                    <select id="sort" name="sort" onchange="this.form.submit()"
+                            class="rounded-lg border border-slate-300 px-2 py-1.5 bg-white">
+                        <option value="price_asc"      @selected($sort === 'price_asc')>Price: low to high</option>
+                        <option value="price_desc"     @selected($sort === 'price_desc')>Price: high to low</option>
+                        <option value="sale_date"      @selected($sort === 'sale_date')>Auction date: soonest</option>
+                        <option value="sale_date_desc" @selected($sort === 'sale_date_desc')>Auction date: latest</option>
+                        <option value="year_desc"      @selected($sort === 'year_desc')>Year: newest</option>
+                        <option value="miles_asc"      @selected($sort === 'miles_asc')>Mileage: lowest</option>
+                    </select>
+                </form>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 @foreach($lots as $lot)

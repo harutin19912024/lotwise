@@ -8,6 +8,8 @@ against the user's criteria and writes a short, honest explanation.
 Uses the strong model (Opus) because this is where reasoning quality matters;
 cost stays bounded because the input is already a shortlist.
 """
+from __future__ import annotations
+
 import json
 
 from anthropic import Anthropic
@@ -38,7 +40,10 @@ alternative above it unless it is clearly, substantially better.
 Return ONLY a JSON array, best first, of at most {top_k} items:
 [{{"lot_id": "<id>", "score": 0.0-1.0, "reason": "<one or two concise sentences>"}}]
 Do not include lots that are a poor fit. Keep reasons specific and grounded in
-the lot's actual attributes."""
+the lot's actual attributes.
+
+Write every "reason" in {language}. (Keep makes/models, numbers and currency as
+they are; translate only the explanatory wording.)"""
 
 
 def _compact(lot: dict) -> dict:
@@ -71,7 +76,7 @@ def rank(criteria: SearchCriteria, candidates: list[dict], top_k: int = 10) -> l
     resp = _client.messages.create(
         model=settings.ranking_model,
         max_tokens=3072,
-        system=SYSTEM.format(top_k=top_k),
+        system=SYSTEM.format(top_k=top_k, language=criteria.language or "English"),
         messages=[{"role": "user", "content": json.dumps(payload)}],
     )
     text = resp.content[0].text.strip()

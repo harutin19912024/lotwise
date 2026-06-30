@@ -41,6 +41,10 @@ class SearchCriteria(BaseModel):
         default_factory=list,
         description="fuzzy wants for the ranker, e.g. 'reliable', 'big trunk'",
     )
+    # Language the user is writing in, as an English name (e.g. "English",
+    # "Armenian"). Detected by the gatekeeper so downstream stages (the ranker's
+    # "why this fits") can answer in the same language.
+    language: Optional[str] = Field(None, description="user's language, English name")
 
 
 class GatekeeperResult(BaseModel):

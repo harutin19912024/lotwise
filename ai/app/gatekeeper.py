@@ -40,7 +40,8 @@ Return ONLY a JSON object:
     "location": str|null, "max_damage": str|null,  // none|minor|moderate|severe
     "drive": str|null,                   // drivetrain: "4x4"/"4wd", "awd", "fwd", "rwd"
     "must_run_and_drive": bool|null,
-    "soft_preferences": [str]            // other fuzzy wants (NOT brands)
+    "soft_preferences": [str],           // other fuzzy wants (NOT brands)
+    "language": str                      // user's language as an English name, e.g. "English", "Armenian"
   },
   "questions": [                          // ONLY when status == "needs_info"
     {"key": "<criteria field>", "prompt": "<short question>",
@@ -86,7 +87,15 @@ Make/model — HARD requirement vs SOFT preference (IMPORTANT):
   hard.
 
 Be generous about validity. Keep questions short and concrete. Always fill
-`criteria` with everything known so far, even when asking questions."""
+`criteria` with everything known so far, even when asking questions.
+
+Language (IMPORTANT): detect the language the user is writing in and set
+`criteria.language` to its English name (e.g. "English", "Armenian"). Write ALL
+human-readable text you output IN THAT SAME LANGUAGE — `user_message`, every
+question `prompt`, and every option chip. Keep the JSON structure in English:
+all keys, the `key` field (a criteria field name), the `status` value, and enum
+values like body_type/max_damage stay English. Car makes/models stay as written.
+Numeric/currency chips ("$8,000", "2016-2018") need no translation."""
 
 
 def run_gatekeeper(turns: list[str]) -> GatekeeperResult:

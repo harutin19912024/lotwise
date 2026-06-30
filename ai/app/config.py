@@ -1,8 +1,14 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Absolute path to the .env next to the `ai/` app root, so it loads regardless
+# of the process working directory (Passenger/cPanel doesn't cd into the app).
+_ENV_FILE = str(Path(__file__).resolve().parent.parent / ".env")
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=_ENV_FILE, extra="ignore")
 
     anthropic_api_key: str = ""
     database_url: str = "postgresql://lotwise:secret@localhost:5433/lotwise"
